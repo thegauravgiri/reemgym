@@ -117,13 +117,24 @@ class _AuthScreenState extends State<AuthScreen> {
                             child: Container(
                               width: 68,
                               height: 68,
+                              // Same tile as the launcher icon.
                               decoration: BoxDecoration(
-                                gradient: AppColors.brand,
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    Color(0xFF1E3B1E),
+                                    Color(0xFF0F2112),
+                                  ],
+                                ),
                                 borderRadius: BorderRadius.circular(22),
+                                border: Border.all(
+                                  color: AppColors.lime.withValues(alpha: 0.18),
+                                ),
                                 boxShadow: [
                                   BoxShadow(
                                     color: AppColors.lime.withValues(
-                                      alpha: 0.4,
+                                      alpha: 0.22,
                                     ),
                                     blurRadius: 28,
                                     offset: const Offset(0, 10),
@@ -132,8 +143,8 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                               child: const Center(
                                 child: ReemMark(
-                                  size: 50,
-                                  color: Color(0xFF10160A),
+                                  size: 56,
+                                  gradient: ReemMark.brandGradient,
                                 ),
                               ),
                             ),

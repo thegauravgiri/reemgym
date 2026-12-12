@@ -13,7 +13,9 @@ import 'package:http/testing.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:reemgym/screens/food_screens.dart';
 import 'package:reemgym/services/food_analyzer.dart';
+import 'package:image/image.dart' as img;
 import 'package:reemgym/services/key_store.dart';
+import 'package:reemgym/services/research_store.dart';
 import 'package:reemgym/services/theme_store.dart';
 import 'package:reemgym/widgets/common.dart';
 
@@ -285,6 +287,35 @@ void main() {
       await keys.clear();
       expect(await keys.read(), isNull);
     });
+  });
+
+  test('research photos are shrunk, upright and carry no location', () {
+    // A large landscape photo shot rotated (EXIF orientation 6) with GPS.
+    final original = img.Image(width: 3000, height: 2000);
+    img.fill(original, color: img.ColorRgb8(200, 120, 40));
+    original.exif.imageIfd.orientation = 6;
+    original.exif.gpsIfd[0x0001] = img.IfdValueAscii('N'); // latitude ref
+    original.exif.gpsIfd[0x0002] = img.IfdValueRational.list([
+      img.Rational(27, 1),
+      img.Rational(42, 1),
+      img.Rational(0, 1),
+    ]); // latitude
+    final input = img.encodeJpg(original);
+    final before = img.decodeJpg(input)!.exif;
+    expect(before.gpsIfd.isEmpty, isFalse);
+    expect(String.fromCharCodes(input).contains('Exif'), isTrue);
+
+    final photo = prepareResearchPhoto(input)!;
+    // Rotation is baked in, so the landscape shot becomes portrait.
+    expect(photo.height, researchPhotoMaxSide);
+    expect(photo.width, lessThan(photo.height));
+    expect(photo.jpeg.length, lessThanOrEqualTo(researchPhotoMaxBytes));
+    final out = img.decodeJpg(photo.jpeg)!;
+    expect(out.exif.gpsIfd.isEmpty, isTrue);
+    expect(out.exif.imageIfd.hasOrientation, isFalse);
+    // No EXIF block at all in the file.
+    expect(String.fromCharCodes(photo.jpeg).contains('Exif'), isFalse);
+    expect(prepareResearchPhoto(Uint8List.fromList([1, 2, 3])), isNull);
   });
 
   test('history groups entries per day', () async {
